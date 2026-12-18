@@ -10,6 +10,8 @@ All notable changes are listed here. Dates are UTC. Format: [Keep a Changelog](h
 
 ### Fixed
 
+- `fmdsp_cli` on Windows: PCM written to stdout went through text mode, so each 0x0a byte became 0x0d 0x0a. stdout is now binary there, as `--out` already was.
+
 - `fmdsp_cli` prints an error when the output cannot be written.
 
 ## [0.1.0] - 2026-12-18

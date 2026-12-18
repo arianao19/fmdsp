@@ -6,6 +6,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 static void usage(const char *program)
 {
@@ -166,6 +170,14 @@ int main(int argc, char **argv)
     }
     if (!fmdsp_live_init(&live, &patch))
         return 1;
+#ifdef _WIN32
+    // stdout is in text mode there: each 0x0a byte of PCM became 0x0d 0x0a.
+    // It fails on a closed stdout: the same error as a failed write.
+    if (!output_path && _setmode(_fileno(stdout), _O_BINARY) == -1) {
+        fprintf(stderr, "%s: cannot write output\n", argv[0]);
+        return 1;
+    }
+#endif
     FILE *out = output_path ? fopen(output_path, "wb") : stdout;
     if (!out) {
         perror("fopen");
