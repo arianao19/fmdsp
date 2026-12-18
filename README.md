@@ -1,7 +1,5 @@
 # fmdsp
 
-English | [Bahasa Indonesia](README.id.md)
-
 A six-operator FM synthesis core in plain C11 using only integer arithmetic. The same input produces the same samples on every architecture. No dependencies, no heap, no floating point in the render path. A small CLI renders raw PCM.
 
 > **Status:** first phase. There is no MIDI, SysEx or audio device backend yet; see [DESIGN.md](DESIGN.md#first-phase-limits).

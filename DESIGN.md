@@ -1,7 +1,5 @@
 # fmdsp: deterministic FM DSP core
 
-English | [Bahasa Indonesia](DESIGN.id.md)
-
 ## Goal
 
 `fmdsp` is the foundation for live-coding DSP and an FM synth controller (final target M-VAVE FM-1 / DX7-compatible). The first phase focuses on a deterministic FM synthesis core in pure C11, with no external dependencies and no heap allocation on the hot render/parameter path.
