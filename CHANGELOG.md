@@ -4,6 +4,14 @@ All notable changes are listed here. Dates are UTC. Format: [Keep a Changelog](h
 
 ## Unreleased
 
+### Changed
+
+- License is now ISC: the copyright notice must stay with copies. 0.1.0 remains under 0BSD.
+
+### Fixed
+
+- `fmdsp_cli` prints an error when the output cannot be written.
+
 ## [0.1.0] - 2026-12-18
 
 First public release.

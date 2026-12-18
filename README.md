@@ -49,4 +49,4 @@ Bug reports and patches are welcome. Include `uname -a`, `cc --version` and the 
 
 ## License
 
-[0BSD](LICENSE): free to use, modify and distribute for any purpose, with no attribution requirement.
+[ISC](LICENSE): free to use, modify and distribute for any purpose, as long as the copyright notice and the license text stay with the copies.
