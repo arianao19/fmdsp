@@ -3,8 +3,9 @@ set -eu
 
 tmp1=$(mktemp "${TMPDIR:-/tmp}/fmdsp-cli.XXXXXX")
 tmp2=$(mktemp "${TMPDIR:-/tmp}/fmdsp-cli.XXXXXX")
+tmp3=$(mktemp "${TMPDIR:-/tmp}/fmdsp-cli.XXXXXX")
 cleanup() {
-    rm -f "$tmp1" "$tmp2"
+    rm -f "$tmp1" "$tmp2" "$tmp3"
 }
 trap cleanup EXIT
 
@@ -26,6 +27,19 @@ done
 size=$(./fmdsp_cli --frames 16 --rate 8000 --freq 220 | wc -c | tr -d ' ')
 test "$size" -eq 32
 
+# Golden PCM (POSIX cksum): defaults, an envelope with release, another rate
+# and pitch. 513 and 600 frames cross block joins and leave a 1-frame tail.
+golden() {
+    want=$1
+    shift
+    set -- $(./fmdsp_cli "$@" | cksum)
+    test "$1" = "$want"
+}
+golden 2185539890 --frames 513
+golden 1846232 --frames 600 --attack 100 --release-at 300 --op 0:131072:12000
+golden 1562880968 --frames 600 --rate 8000 --freq 1000 --release 200 \
+    --release-at 300
+
 ./fmdsp_cli --frames 4 --freq 65535 >/dev/null
 if ./fmdsp_cli --frames 4 --freq 65536 >/dev/null 2>&1; then
     exit 1
@@ -46,13 +60,24 @@ rc() {
     want=$1
     shift
     set +e
-    ./fmdsp_cli "$@" >/dev/null 2>&1
+    ./fmdsp_cli "$@" >/dev/null 2>"$tmp3"
     got=$?
     set -e
     if test "$got" -ne "$want"; then
         echo "expected exit $want, got $got: fmdsp_cli $*" >&2
         exit 1
     fi
+    # Help and argument errors print usage; success prints nothing.
+    err=$(cat "$tmp3")
+    case $want:${1-} in
+    0:--help | 0:-h | 2:*)
+        case $err in
+        "usage: ./fmdsp_cli --frames N "*) ;;
+        *) echo "no usage: fmdsp_cli $*" >&2; exit 1 ;;
+        esac ;;
+    0:*)
+        test -z "$err" ;;
+    esac
 }
 
 # Every argument error is exit 2; help is 0.
@@ -67,6 +92,9 @@ done
 for bad in '' x 1x -1 +1 4294967296 99999999999999999999999; do
     rc 2 --frames "$bad"
 done
+for option in --rate --freq --attack --release --release-at; do
+    rc 2 --frames 4 "$option" ''
+done
 rc 2 --frames 4 --rate 7999
 rc 2 --frames 4 --rate 192001
 rc 0 --frames 4 --rate 8000
@@ -77,10 +105,12 @@ rc 2 --frames 4 --release 10000001
 rc 0 --frames 4 --attack 10000000 --release 10000000
 rc 2 --frames 4 --release-at 4294967296
 for op in 6:65536:0 1 1: 1:65536 1:65536: 1::5 :1:1 x:1:1 1:2097153:0 \
-    1:0:32768 1:0:0:0 1:000000000000000000000000000000001:0; do
+    1:0:32768 1:0:0:0 1:000000000000000000000000000000001:0 \
+    1:00000000000000000000000000000001:0; do
     rc 2 --frames 4 --op "$op"
 done
 rc 0 --frames 4 --op 5:2097152:32767 --op 0:0:0
+rc 0 --frames 4 --op 1:0000000000000000000000000000001:0 # 31 digits fit
 
 # --release-at at or past the end changes nothing; at 0 the note is silent.
 ./fmdsp_cli --frames 64 --attack 8 --out "$tmp1"
@@ -97,11 +127,21 @@ done
 
 # Output errors exit 1: unopenable path, closed stdout, full device.
 rc 1 --frames 4 --out /nonexistent-dir/out.pcm
+case $(cat "$tmp3") in fopen:*) ;; *) exit 1 ;; esac
 set +e
-./fmdsp_cli --frames 4 >&- 2>/dev/null # fails at the final flush
+./fmdsp_cli --frames 4 >&- 2>"$tmp3" # fails at the final flush
 code=$?
 set -e
 test "$code" -eq 1
+test "$(cat "$tmp3")" = "./fmdsp_cli: cannot write output"
+# A file that may not grow: the error appears only when --out is closed.
+if (ulimit -f 0) 2>/dev/null; then
+    set +e
+    (ulimit -f 0; trap '' XFSZ; exec ./fmdsp_cli --frames 4 --out "$tmp1") 2>/dev/null
+    code=$?
+    set -e
+    test "$code" -eq 1
+fi
 for release in '' '--release-at 10'; do # fails mid-render, before/after release
     set +e
     ./fmdsp_cli --frames 100000 $release >&- 2>/dev/null
