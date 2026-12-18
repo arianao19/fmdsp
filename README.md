@@ -31,7 +31,7 @@ As a library, copy `fmdsp.h` and `fmdsp.c` into your project. The API (patch, li
 
 ## Tested platforms
 
-`make test` with `-Werror`, C11 and C99, on 18 December 2026: macOS 27 arm64 (also ASan + UBSan), Debian 12 aarch64 (also ASan + UBSan), FreeBSD 15.1 amd64 (also ASan + UBSan) and i386, FreeBSD 13.0, OpenBSD 8.0, Mac OS X 10.6.8, Windows XP with Cygwin 2.5.2, FreeBSD 9.3 and 10.4 userlands, Alpine 3.25 (aarch64, x86_64, s390x big-endian), Debian 7 and 8, Ubuntu 14.04, CentOS 7, and Debian 6 (C99 only). `test_fmdsp` checks a golden checksum, so a different result on any of them fails the test.
+`make test` with `-Werror`, C11 and C99, on 18 December 2026: macOS 27 arm64 (also ASan + UBSan), Debian 12 aarch64 (also ASan + UBSan), FreeBSD 15.1 amd64 (also ASan + UBSan) and i386, FreeBSD 13.0, OpenBSD 8.0, Mac OS X 10.6.8, Windows XP with Cygwin 2.5.2, FreeBSD 9.3 and 10.4 userlands, Alpine 3.25 (aarch64, x86_64, s390x big-endian), Debian 7 and 8, Ubuntu 14.04, CentOS 7, and Debian 6 (C99 only). `test_fmdsp` checks a golden checksum, so a different result on any of them fails the test. The CLI output checks added that day (`test_cli.sh`) have run since on macOS 27, Debian 12 aarch64 and FreeBSD 15.1 only. Native Windows (mingw-w64, UCRT, GitHub Actions `windows-latest`), C11 and C99, from 19 December 2026; `test_cli.sh` skips three POSIX-only output checks there and says so.
 
 ## Layout
 

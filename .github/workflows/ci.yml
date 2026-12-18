@@ -37,3 +37,28 @@ jobs:
             make test WERROR=-Werror
             make clean
             make test WERROR=-Werror STD=-std=c99
+
+  # Native Win32 build with mingw-w64 (UCRT); MSYS2 supplies make, sh and
+  # cksum and cmp for test_cli.sh, the .exe files need none of it.
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [c11, c99]
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: make diffutils mingw-w64-ucrt-x86_64-gcc
+      - name: test
+        run: |
+          case "${{ matrix.mode }}" in
+            c11) make test CC=gcc WERROR=-Werror ;;
+            c99) make test CC=gcc WERROR=-Werror STD=-std=c99 ;;
+          esac
