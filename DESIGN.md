@@ -16,7 +16,7 @@
 ## First-phase limits
 
 - No CoreMIDI/BLE sending yet, no DX7/FM-1 155-byte SysEx packing, no full DX7 algorithm enum, no per-operator envelope or full ADSR (the existing envelope is only per-voice amplitude attack/release), no LFO, and no effects. FM-1 SysEx packing is postponed until a device dump or verifiable reference is available.
-- No audio device callback yet; `fmdsp_render` is a pure function that can be called by a CoreAudio/ALSA/`/dev/dsp` backend or by offline tests.
+- No audio device callback yet; `fmdsp_render` can be called by a CoreAudio/ALSA/`/dev/dsp` backend or by offline tests.
 
 ## Core API
 
