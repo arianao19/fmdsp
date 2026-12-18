@@ -9,6 +9,13 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Messages start with argv[0]. Windows passes the program's own path there,
+# possibly with .exe; elsewhere it is exactly what the script ran.
+case $(uname -s) in
+MINGW* | MSYS* | CYGWIN*) prog='*fmdsp_cli*' windows=1 ;;
+*) prog='./fmdsp_cli' windows= ;;
+esac
+
 ./fmdsp_cli --frames 64 --rate 48000 --freq 440 \
     --attack 8 --release 8 --release-at 32 --out "$tmp1"
 ./fmdsp_cli --frames 64 --rate 48000 --freq 440 \
@@ -72,7 +79,7 @@ rc() {
     case $want:${1-} in
     0:--help | 0:-h | 2:*)
         case $err in
-        "usage: ./fmdsp_cli --frames N "*) ;;
+        "usage: "$prog" --frames N "*) ;;
         *) echo "no usage: fmdsp_cli $*" >&2; exit 1 ;;
         esac ;;
     0:*)
@@ -128,12 +135,18 @@ done
 # Output errors exit 1: unopenable path, closed stdout, full device.
 rc 1 --frames 4 --out /nonexistent-dir/out.pcm
 case $(cat "$tmp3") in fopen:*) ;; *) exit 1 ;; esac
+if test "$windows"; then
+    # A native Windows program gets no "closed" fd 1 from the shell, ulimit
+    # does not reach it, and /dev/full exists only inside MSYS2.
+    echo "test_cli.sh: skipped on Windows: closed stdout, ulimit -f, /dev/full" >&2
+    exit 0
+fi
 set +e
 ./fmdsp_cli --frames 4 >&- 2>"$tmp3" # fails at the final flush
 code=$?
 set -e
 test "$code" -eq 1
-test "$(cat "$tmp3")" = "./fmdsp_cli: cannot write output"
+case $(cat "$tmp3") in $prog": cannot write output") ;; *) exit 1 ;; esac
 # A file that may not grow: the error appears only when --out is closed.
 if (ulimit -f 0) 2>/dev/null; then
     set +e
