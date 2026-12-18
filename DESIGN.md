@@ -30,7 +30,7 @@
 - `DESIGN.md`: this document.
 - `fmdsp.h`, `fmdsp.c`: fixed-point FM core + envelope + atomic live params.
 - `fmdsp_cli.c`: offline CLI that renders `int16_t` little-endian PCM to stdout/`--out` (`--frames`, `--rate`, `--freq` 1-65535 Hz (32-bit Q16.16 limit), `--attack`, `--release`, `--release-at`, `--op OP:RATIO_Q16:LEVEL_Q15`, `--out`).
-- `test_fmdsp.c`: tests for patch validation, deterministic rendering (including a golden checksum that must match on all architectures), modulation, attack/release envelope, atomic updates, and argument validation.
+- `test_fmdsp.c`: tests for patch validation, deterministic rendering (including a golden checksum that must match on every platform), modulation, attack/release envelope, live parameter updates (single-threaded), and argument validation.
 - `test_cli.sh`: tests for PCM file determinism, output size, zero release tail, stdout, and invalid arguments.
 - `Makefile`: `make test` (unit + CLI), `fmdsp_cli` target.
 

@@ -189,5 +189,7 @@ int main(int argc, char **argv)
     } else if (fflush(out) != 0) {
         ok = false;
     }
+    if (!ok)
+        fprintf(stderr, "%s: cannot write output\n", argv[0]);
     return ok ? 0 : 1;
 }

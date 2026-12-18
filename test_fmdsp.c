@@ -115,11 +115,104 @@ static void test_envelope(void)
     assert(voice.env_level_q15 == 32768);
 }
 
+static void test_edges(void)
+{
+    FmdspPatch patch;
+    FmdspLive live;
+    FmdspVoice voice;
+    int16_t samples[256];
+    uint32_t base = 440u * 65536u;
+    assert(fmdsp_patch_init_default(&patch));
+    patch.release_frames = FMDSP_ENV_MAX_FRAMES + 1;
+    assert(!fmdsp_patch_validate(&patch));
+    assert(!fmdsp_live_init(&live, &patch));
+    assert(!fmdsp_live_init(NULL, NULL));
+
+    // Three carriers at full level sum past int16: output saturates.
+    assert(fmdsp_patch_init_default(&patch));
+    for (unsigned op = 1; op < FMDSP_OPS; op += 2)
+        assert(fmdsp_patch_set_op(&patch, op, FMDSP_RATIO_ONE_Q16,
+                                  FMDSP_LEVEL_MAX_Q15));
+    assert(fmdsp_live_init(&live, &patch));
+    assert(!fmdsp_live_publish(NULL, &patch));
+    assert(fmdsp_voice_init(&voice, 8000));
+    assert(fmdsp_render(&voice, &live, base, samples, 256));
+    int16_t low = 0, high = 0;
+    for (size_t i = 0; i < 256; i++) {
+        low = samples[i] < low ? samples[i] : low;
+        high = samples[i] > high ? samples[i] : high;
+    }
+    assert(low == -32768 && high == 32767);
+
+    // Zero frames: no output needed, voice state untouched.
+    FmdspVoice before = voice;
+    assert(fmdsp_render(&voice, &live, base, NULL, 0));
+    assert(!memcmp(&before, &voice, sizeof voice));
+
+    // Extremes: top rate, top frequency, 32x ratio wraps phase every frame.
+    assert(fmdsp_patch_init_default(&patch));
+    for (unsigned op = 0; op < FMDSP_OPS; op++)
+        assert(fmdsp_patch_set_op(&patch, op, FMDSP_RATIO_MAX_Q16,
+                                  FMDSP_LEVEL_MAX_Q15));
+    assert(fmdsp_patch_set_envelope(&patch, FMDSP_ENV_MAX_FRAMES,
+                                    FMDSP_ENV_MAX_FRAMES));
+    assert(fmdsp_live_publish(&live, &patch));
+    assert(!fmdsp_voice_init(&voice, FMDSP_SAMPLE_RATE_MAX + 1));
+    assert(!fmdsp_voice_init(&voice, FMDSP_SAMPLE_RATE_MIN - 1));
+    assert(fmdsp_voice_init(&voice, FMDSP_SAMPLE_RATE_MAX));
+    assert(fmdsp_render(&voice, &live, UINT32_MAX, samples, 256));
+    assert(voice.env_pos == 256 && voice.env_level_q15 == 256 * 32768 /
+                                                          FMDSP_ENV_MAX_FRAMES);
+
+    // Raw writes that bypass the setters are clamped, not trusted.
+    for (unsigned i = 0; i < FMDSP_PARAM_COUNT; i += 2) {
+        live.params[i] = i % 4 ? -1 : FMDSP_RATIO_MAX_Q16 + 1;
+        live.params[i + 1] = i % 4 ? -1 : FMDSP_LEVEL_MAX_Q15 + 1;
+    }
+    live.attack_frames = -1;
+    live.release_frames = FMDSP_ENV_MAX_FRAMES + 1;
+    fmdsp_voice_reset(&voice);
+    assert(fmdsp_render(&voice, &live, base, samples, 4));
+    assert(voice.env_level_q15 == 32768);
+    live.attack_frames = FMDSP_ENV_MAX_FRAMES + 1;
+    live.release_frames = -1;
+    fmdsp_voice_reset(&voice);
+    assert(fmdsp_render(&voice, &live, base, samples, 2));
+    assert(voice.env_pos == 2);
+    fmdsp_voice_release(&voice);
+    assert(fmdsp_render(&voice, &live, base, samples, 1));
+    assert(voice.env_level_q15 == 0);
+    fmdsp_voice_reset(NULL);
+    fmdsp_voice_release(NULL);
+
+    // Release before the attack ends falls from the level reached, not from
+    // full scale: 10 of 100 attack frames, then a 4-frame release.
+    assert(fmdsp_patch_init_default(&patch));
+    assert(fmdsp_patch_set_envelope(&patch, 100, 4));
+    assert(fmdsp_live_init(&live, &patch));
+    assert(fmdsp_voice_init(&voice, 48000));
+    assert(fmdsp_render(&voice, &live, base, samples, 10));
+    assert(voice.env_level_q15 == 3276);
+    fmdsp_voice_release(&voice);
+    const int32_t falling[] = {3276, 2457, 1638, 819, 0, 0};
+    for (unsigned i = 0; i < 6; i++) {
+        assert(fmdsp_render(&voice, &live, base, samples, 1));
+        assert(voice.env_level_q15 == falling[i] && (i < 4 || !samples[0]));
+    }
+    // Release before any frame was rendered: silence from the start.
+    fmdsp_voice_reset(&voice);
+    fmdsp_voice_release(&voice);
+    assert(fmdsp_render(&voice, &live, base, samples, 256));
+    for (size_t i = 0; i < 256; i++)
+        assert(samples[i] == 0);
+}
+
 int main(void)
 {
     test_patch();
     test_render();
     test_envelope();
+    test_edges();
     puts("fmdsp tests passed");
     return 0;
 }

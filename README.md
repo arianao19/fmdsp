@@ -1,6 +1,6 @@
 # fmdsp
 
-fmdsp generates six-operator FM synthesis audio using integer arithmetic only; rendering allocates no memory and uses no floating point. A given patch and frequency produce the same samples on every tested platform (see Tested platforms), so the tests compare output against a fixed checksum. `fmdsp_cli` writes raw 16-bit PCM.
+fmdsp generates six-operator FM synthesis audio using integer arithmetic only; rendering allocates no memory and uses no floating point. `test_fmdsp` compares two 256-frame renders (48 kHz, 440 Hz) against a fixed checksum, and that check passes on every platform listed under Tested platforms. `fmdsp_cli` writes raw 16-bit PCM.
 
 > Status: first phase. There is no MIDI, SysEx or audio device backend yet; see [DESIGN.md](DESIGN.md#first-phase-limits).
 
