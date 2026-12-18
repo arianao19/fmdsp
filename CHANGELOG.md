@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes are listed here. Dates are UTC. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## Unreleased
+
+## [0.1.0] - 2026-12-18
+
+First public release.
+
+- Integer-only six-operator FM core: three modulator to carrier pairs, Q16.16 ratios, Q15 levels, quarter-wave sine table with integer interpolation.
+- Per-voice linear attack/release envelope.
+- Live parameters published through relaxed atomics (with a `volatile` fallback for compilers without `<stdatomic.h>`).
+- `fmdsp_cli` renders s16le mono PCM to a file or stdout.
+- Tests: patch validation, golden checksum, modulation, envelope, live updates, CLI determinism and argument checks.

@@ -19,7 +19,6 @@
 
 - Belum ada pengiriman CoreMIDI/BLE, SysEx DX7/FM-1 packing 155-byte, enum algoritma DX7 lengkap, envelope per operator atau ADSR penuh (envelope yang ada hanya attack/release amplitudo per voice), LFO, atau efek. Packing SysEx FM-1 ditunda sampai ada dump perangkat/referensi yang bisa diverifikasi.
 - Belum ada audio device callback; `fmdsp_render` adalah fungsi murni yang bisa dipanggil backend CoreAudio/ALSA/`/dev/dsp` atau uji offline.
-- Tidak ada perubahan konfigurasi sistem, firewall, atau instalasi paket.
 
 ## API inti
 
@@ -40,4 +39,4 @@
 ## Tahap berikutnya
 
 - Envelope per operator (DX7 EG 4-rate/4-level), LFO dan algoritma DX7, lalu SysEx 155-byte + checksum setelah verifikasi dump FM-1.
-- Backend audio/CoreMIDI dan integrasi `wirebus`/`semfs` bila loop perangkat tersedia.
+- Backend audio/CoreMIDI bila loop perangkat tersedia.

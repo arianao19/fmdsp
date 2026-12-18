@@ -19,7 +19,6 @@ English | [Bahasa Indonesia](DESIGN.id.md)
 
 - No CoreMIDI/BLE sending yet, no DX7/FM-1 155-byte SysEx packing, no full DX7 algorithm enum, no per-operator envelope or full ADSR (the existing envelope is only per-voice amplitude attack/release), no LFO, and no effects. FM-1 SysEx packing is postponed until a device dump or verifiable reference is available.
 - No audio device callback yet; `fmdsp_render` is a pure function that can be called by a CoreAudio/ALSA/`/dev/dsp` backend or by offline tests.
-- No changes to system configuration or firewall, and no package installation.
 
 ## Core API
 
@@ -40,4 +39,4 @@ English | [Bahasa Indonesia](DESIGN.id.md)
 ## Next steps
 
 - Per-operator envelope (DX7 EG 4-rate/4-level), LFO and DX7 algorithms, then 155-byte SysEx + checksum after verifying an FM-1 dump.
-- Audio/CoreMIDI backend and `wirebus`/`semfs` integration when a device loop is available.
+- Audio/CoreMIDI backend when a device loop is available.

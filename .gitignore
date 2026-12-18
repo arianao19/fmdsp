@@ -1,0 +1,5 @@
+# Build outputs (make clean removes them too).
+*.o
+*.dSYM/
+/fmdsp_cli
+/test_fmdsp
