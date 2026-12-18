@@ -1,6 +1,6 @@
 # fmdsp
 
-A six-operator FM synthesis core in plain C11 using only integer arithmetic. The same input produces the same samples on every architecture. No dependencies, no heap, no floating point in the render path. A small CLI renders raw PCM.
+fmdsp generates FM synthesis audio with six operators and integer arithmetic only. A given patch and frequency produce the same samples on every CPU, so the tests compare output against a fixed checksum. Rendering allocates no memory and uses no floating point. `fmdsp_cli` writes the output as raw 16-bit PCM.
 
 > **Status:** first phase. There is no MIDI, SysEx or audio device backend yet; see [DESIGN.md](DESIGN.md#first-phase-limits).
 
