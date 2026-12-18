@@ -1,8 +1,8 @@
 # fmdsp
 
-fmdsp generates FM synthesis audio with six operators and integer arithmetic only. A given patch and frequency produce the same samples on every tested platform (see Tested platforms), so the tests compare output against a fixed checksum. Rendering allocates no memory and uses no floating point. `fmdsp_cli` writes the output as raw 16-bit PCM.
+fmdsp generates six-operator FM synthesis audio using integer arithmetic only; rendering allocates no memory and uses no floating point. A given patch and frequency produce the same samples on every tested platform (see Tested platforms), so the tests compare output against a fixed checksum. `fmdsp_cli` writes raw 16-bit PCM.
 
-> **Status:** first phase. There is no MIDI, SysEx or audio device backend yet; see [DESIGN.md](DESIGN.md#first-phase-limits).
+> Status: first phase. There is no MIDI, SysEx or audio device backend yet; see [DESIGN.md](DESIGN.md#first-phase-limits).
 
 ## Build and test
 
@@ -14,7 +14,7 @@ make test CC="cc -fsanitize=address,undefined -fno-sanitize-recover=all -g"
 make clean
 ```
 
-Requirements: a C99 or newer compiler and `make` (GNU or BSD). Compilers without `<stdatomic.h>` (gcc 4.8) get a `volatile` fallback automatically; that is safe because live parameters only use relaxed loads and stores of aligned `int32_t`.
+Requirements: a C99 or newer compiler and `make` (GNU or BSD). Compilers without `<stdatomic.h>` (gcc 4.8) get a `volatile` fallback automatically, which is safe because live parameters use only relaxed loads and stores of aligned `int32_t`.
 
 ## Usage
 
@@ -45,7 +45,7 @@ DESIGN.md          model, API, limits, next steps
 
 ## Contributing
 
-Bug reports and patches are welcome. Include `uname -a`, `cc --version` and the full output of the failing command. Keep the core integer-only and allocation-free, add a test that fails without your fix, and run the commands under Build and test before sending a patch.
+Bug reports and patches are welcome. Include `uname -a`, `cc --version` and the full output of the failing command. Keep the core integer-only and allocation-free, add a test that fails without your fix, and run the commands under Build and test first.
 
 ## License
 
